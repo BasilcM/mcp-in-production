@@ -18,7 +18,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq nginx
           bash scripts/dev_keys.sh
           OPSDESK_SECRET=ci-secret bash deploy/run_local_cluster.sh &
-          for i in $(seq 1 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
+          for p in 8081 8082 8080; do for i in $(seq 1 30); do curl -sf localhost:$p/healthz && break; sleep 1; done; done
           python scripts/cluster_checks.py
   docker:
     runs-on: ubuntu-latest

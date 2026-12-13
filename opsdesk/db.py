@@ -41,7 +41,7 @@ def now() -> str:
 
 @contextmanager
 def connect(path: str):
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=30)
     conn.row_factory = sqlite3.Row
     try:
         yield conn
@@ -54,7 +54,11 @@ def seed(path: str, n: int = 40, seed_value: int = 7) -> None:
     rng = random.Random(seed_value)
     base = datetime(2026, 12, 1, tzinfo=timezone.utc)
     with connect(path) as c:
-        c.executescript(SCHEMA)
+        # Several replicas may start at once against the same database: take the write
+        # lock before checking, so exactly one of them seeds.
+        c.execute("BEGIN IMMEDIATE")
+        for stmt in filter(str.strip, SCHEMA.split(";")):
+            c.execute(stmt)
         if c.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]:
             return
         for i in range(1, n + 1):

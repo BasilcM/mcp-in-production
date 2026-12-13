@@ -1,0 +1,29 @@
+# Two stateless replicas behind nginx. Shared volume only because the demo uses SQLite;
+# with Postgres each replica would just point at the database.
+services:
+  opsdesk1: &replica
+    build: ..
+    environment:
+      OPSDESK_SECRET: ${OPSDESK_SECRET:?set a shared secret}
+      OPSDESK_PUBLIC_URL: http://localhost:8080/mcp
+      OPSDESK_PUBLIC_KEY: /keys/dev_public.pem
+      OPSDESK_ALLOWED_HOSTS: localhost:8080
+      OPSDESK_REPLICA: "1"
+    volumes: [data:/data, ../keys:/keys:ro]
+    read_only: true
+    tmpfs: [/tmp]
+  opsdesk2:
+    <<: *replica
+    environment:
+      OPSDESK_SECRET: ${OPSDESK_SECRET:?set a shared secret}
+      OPSDESK_PUBLIC_URL: http://localhost:8080/mcp
+      OPSDESK_PUBLIC_KEY: /keys/dev_public.pem
+      OPSDESK_ALLOWED_HOSTS: localhost:8080
+      OPSDESK_REPLICA: "2"
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:8080"]
+    volumes: [./nginx.compose.conf:/etc/nginx/nginx.conf:ro]
+    depends_on: [opsdesk1, opsdesk2]
+volumes:
+  data:

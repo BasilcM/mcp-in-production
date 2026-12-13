@@ -1,0 +1,12 @@
+{
+  "setup": "2 replicas behind nginx, 16 users, 10 s, tools/call search_tickets, JWT verified on every request",
+  "result": {
+    "users": 16,
+    "requests": 8587,
+    "rps": 858.0,
+    "p50_ms": 13.8,
+    "p95_ms": 47.0,
+    "errors": 0,
+    "error_kinds": {}
+  }
+}

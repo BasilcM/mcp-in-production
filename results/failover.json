@@ -1,0 +1,14 @@
+{
+  "setup": "2 replicas behind nginx round-robin, 16 closed-loop users, 10 s; replica 2 killed with SIGKILL at t=3s, restarted at t=7s; 2-core sandbox shared by load generator, nginx and both replicas",
+  "result": {
+    "users": 16,
+    "requests": 7569,
+    "rps": 756.2,
+    "p50_ms": 18.0,
+    "p95_ms": 45.5,
+    "errors": 1,
+    "error_kinds": {
+      "502": 1
+    }
+  }
+}

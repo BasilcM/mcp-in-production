@@ -1,0 +1,20 @@
+{
+  "auth_http_status": {
+    "valid_token": 200,
+    "no_token": 401,
+    "wrong_audience": 401,
+    "expired": 401,
+    "alg_none": 401,
+    "tampered_signature": 401,
+    "missing_base_scope": 403
+  },
+  "scope": {
+    "read_only_token_add_comment_is_error": true,
+    "message": "Error executing tool add_comment: forbidden: this tool needs the 'tickets:write' scope"
+  },
+  "stateless_confirmation": {
+    "step1_replica1": "needs_confirmation",
+    "step2_replica2": "closed",
+    "token_reused_for_other_ticket_is_error": true
+  }
+}

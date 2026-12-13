@@ -34,8 +34,8 @@ python -m pytest -q                      # 17 tests
 python -m opsdesk.server
 
 # remote: 2 replicas + nginx round-robin on :8080
-./scripts/dev_keys.sh
-OPSDESK_SECRET=$(openssl rand -hex 32) ./deploy/run_local_cluster.sh
+bash scripts/dev_keys.sh
+OPSDESK_SECRET=$(openssl rand -hex 32) bash deploy/run_local_cluster.sh
 python scripts/cluster_checks.py
 ```
 

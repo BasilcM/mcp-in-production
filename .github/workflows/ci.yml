@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Attack demo (naive vs hardened)
+        run: python scripts/attack_demo.py
+      - name: Tool definitions still match the pinned lock file
+        run: OPSDESK_STATE=/tmp/pin python scripts/pin_tools.py --lock tools.lock.json -- python -m opsdesk.server
+      - name: Cluster checks (2 replicas + nginx)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx
+          bash scripts/dev_keys.sh
+          OPSDESK_SECRET=ci-secret bash deploy/run_local_cluster.sh &
+          for i in $(seq 1 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
+          python scripts/cluster_checks.py
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t opsdesk .
